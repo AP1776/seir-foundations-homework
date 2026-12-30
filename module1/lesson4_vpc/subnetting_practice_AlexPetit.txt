@@ -1,0 +1,517 @@
+# SUBNETTING PRACTICE — Alex Petit
+
+**Course:** Balerica SEIR Foundations — Week 7, Section 7  
+**Submission file:** `subnetting_practice_AlexPetit.txt`  
+**Reference:** Theo's `RFC_1918_Explanation.md`  
+**Method:** Manual CIDR, binary, and IPv4 calculations (no subnet calculator).  
+
+The entries below consolidate my twenty reviewed answers. Where an initial answer or step needed correction, the first attempt is retained and a clearly labeled **Fixed:** explanation follows.
+
+---
+
+## Q1: Convert decimal 21 and decimal 23 to eight-bit binary.
+
+**Answer:**
+- 21 = `00010101`
+- 23 = `00010111`
+
+**Work:**
+
+```text
+Bit weights: 128 64 32 16  8  4  2  1
+21 bits:      0  0  0  1  0  1  0  1
+23 bits:      0  0  0  1  0  1  1  1
+```
+
+- For 21, the set bits represent `16 + 4 + 1 = 21`.
+- For 23, the set bits represent `16 + 4 + 2 + 1 = 23`.
+- All eight positions are shown, including leading zeros.
+
+---
+
+## Q2: Identify the tier and Availability Zone for 10.20.12.50.
+
+**Answer (first attempt):** Private 2, AZ A.
+
+**Work (first attempt):** I mistakenly used the second octet to decide the Availability Zone.
+
+**Fixed:** Private 1 (application tier), AZ B.
+
+**Explanation:**
+
+The class reference network layout assigns subnet `10.20.12.0/24` to **Private 1, AZ B**. The IP `10.20.12.50` is inside that subnet because its first three octets are `10.20.12` and its last octet, 50, lies from 0 through 255.
+
+The **third octet**, not the second, distinguishes the tier and AZ in this specific class design:
+
+```text
+             AZ A                AZ B                AZ C
+Public       10.20.1.0/24       10.20.2.0/24       10.20.3.0/24
+Private 1    10.20.11.0/24      10.20.12.0/24      10.20.13.0/24
+Private 2    10.20.21.0/24      10.20.22.0/24      10.20.23.0/24
+```
+
+Therefore the corrected answer is **Private 1, AZ B**.
+
+---
+
+## Q3: For a /26, find the mask, total addresses, and AWS-assignable addresses.
+
+**Answer:**
+- Subnet mask: `255.255.255.192`
+- Total IPv4 addresses: **64**
+- AWS-assignable IPv4 addresses: **59**
+
+**Work:**
+
+A `/26` means 26 network bits and `32 - 26 = 6` host bits.
+
+```text
+Mask in binary: 11111111.11111111.11111111.11000000
+Last octet:     11000000
+Bit weights:    128 + 64 = 192
+```
+
+- Dotted-decimal mask = `255.255.255.192`.
+- Total addresses = `2^(32 - 26) = 2^6 = 64`.
+- AWS reserves five addresses per subnet.
+- AWS assignable = `64 - 5 = 59`.
+
+---
+
+## Q4: Does 10.20.13.0/24 overlap 10.20.0.0/20?
+
+**Answer:** Yes. The entire `/24` lies inside the `/20`.
+
+**Work:**
+
+The `/20` mask is `255.255.240.0`; its third-octet block size is `256 - 240 = 16`.
+
+- `10.20.0.0/20` ranges from `10.20.0.0` through `10.20.15.255` (third octets 0–15).
+- `10.20.13.0/24` ranges from `10.20.13.0` through `10.20.13.255`.
+- Since `0 <= 13 <= 15`, every address in the `/24` belongs to the `/20`.
+
+**Conclusion:** Yes; the candidate subnets overlap.
+
+---
+
+## Q5: Is 172.31.255.254 RFC 1918 private? What about 172.32.0.1?
+
+**Answer:**
+- `172.31.255.254`: **Yes**, RFC 1918 private.
+- `172.32.0.1`: **No**, not RFC 1918 private.
+
+**Work:**
+
+RFC 1918 reserves `172.16.0.0/12`, covering `172.16.0.0` to `172.31.255.255`.
+
+A `/12` fixes all 8 bits of the first octet and the first 4 bits of the second octet. For this block, the fixed high four bits of octet two are `0001`.
+
+```text
+Second octet    Decimal   Binary       First four bits
+Start               16     00010000     0001
+Address 1           31     00011111     0001  (in range)
+Address 2           32     00100000     0010  (out of range)
+```
+
+The first address lies within the `172.16.0.0/12` block; the second lies beyond its upper boundary. Being outside RFC 1918 does not by itself prove an address is reachable from the public internet.
+
+---
+
+## Q6: Why can an EC2 instance in a public subnet reach private Aurora without NAT?
+
+**Answer:** The public EC2 subnet and private Aurora subnet can communicate through the VPC's **local route**. NAT is not needed for traffic between subnets in the same VPC, provided security controls permit the connection.
+
+**Work:**
+
+1. Both public and private subnets use addresses within the same VPC CIDR, even if they are located in different Availability Zones.
+2. The VPC route table's `VPC-CIDR -> local` route carries traffic between those private IP addresses. No internet gateway or NAT gateway is required for this path.
+3. The EC2 security group must permit the outbound database connection, and the Aurora security group must permit the inbound connection from the EC2 security group on the appropriate database port (for example, MySQL 3306 or PostgreSQL 5432).
+4. Security groups are stateful, so permitted connection responses are automatically allowed by the groups. If custom network ACLs are in use, their stateless inbound and outbound rules must also permit the connection and return traffic, including applicable ephemeral ports.
+5. A public subnet's internet-gateway route is relevant to internet traffic; it does not replace the more specific local VPC route.
+
+**Conclusion:** EC2-to-Aurora traffic inside one VPC uses local routing, subject to security groups and network ACLs, and does not require NAT.
+
+---
+
+## Q7: Divide 10.20.50.0/24 into four equal /26 networks.
+
+**Answer:**
+
+| Subnet | CIDR | Complete address range |
+|---|---|---|
+| 1 | `10.20.50.0/26` | `10.20.50.0` – `10.20.50.63` |
+| 2 | `10.20.50.64/26` | `10.20.50.64` – `10.20.50.127` |
+| 3 | `10.20.50.128/26` | `10.20.50.128` – `10.20.50.191` |
+| 4 | `10.20.50.192/26` | `10.20.50.192` – `10.20.50.255` |
+
+**Work:**
+
+- Borrowed network bits = `26 - 24 = 2`.
+- Number of equal subnets = `2^2 = 4`.
+- Host bits left per subnet = `32 - 26 = 6`.
+- Addresses per subnet = `2^6 = 64`.
+- Starting addresses increase by 64: `0, 64, 128, 192`.
+- Fourth-octet calculations: `0 + 64 = 64`; `64 + 64 = 128`; `128 + 64 = 192`.
+- Check: `4 × 64 = 256` total addresses, exactly the size of the original `/24`, with no gaps or overlaps.
+
+---
+
+## Q8: Convert decimal 192 to eight-bit binary.
+
+**Answer (first attempt):** `11000000`.
+
+**Work (first attempt):** `128 + 64 = 192`; I described those as "positions 7 and 8."
+
+**Fixed (bit-position notation):** The binary value was correct, but the bit positions are **7 and 6** if counting from the right starting at zero (or positions 1 and 2 if counting from the left starting at one).
+
+```text
+Bit weights: 128 64 32 16 8 4 2 1
+Bits:          1  1  0  0 0 0 0 0
+```
+
+`128 + 64 = 192`.
+
+**Final answer:** `192 (decimal) = 11000000 (binary)`.
+
+---
+
+## Q9: Convert binary 00101101 to decimal.
+
+**Answer:** **45**.
+
+**Work:**
+
+```text
+Bit weights: 128 64 32 16 8 4 2 1
+Binary:        0  0  1  0 1 1 0 1
+```
+
+The set bit positions, counting from the right starting at zero, are `5, 3, 2, 0`.
+
+`32 + 8 + 4 + 1 = 45`.
+
+**Conclusion:** `00101101 (binary) = 45 (decimal)`.
+
+---
+
+## Q10: How many total and AWS-assignable addresses are in a /28?
+
+**Answer:**
+- Total addresses: **16**
+- AWS-assignable addresses: **11**
+
+**Work:**
+
+- Host bits = `32 - 28 = 4`.
+- Total addresses = `2^4 = 16`.
+- AWS reserves five IPv4 addresses in the subnet.
+- AWS assignable = `16 - 5 = 11`.
+
+---
+
+## Q11: Find the first and last IPs in 10.0.0.0/8. Are 10.255.255.254 and 11.0.0.1 private?
+
+**Answer:**
+- First address: `10.0.0.0`
+- Last address: `10.255.255.255`
+- `10.255.255.254`: **Yes**, RFC 1918 private.
+- `11.0.0.1`: **No**, not RFC 1918 private.
+
+**Work:**
+
+A `/8` locks the first 8 bits, the entire first octet, to decimal 10 (`00001010` in binary). The other `32 - 8 = 24` bits may vary.
+
+- All remaining bits zero = `10.0.0.0`, the first address.
+- All remaining bits one = `10.255.255.255`, the last address.
+- `10.255.255.254` starts with octet 10, so it is in this private range.
+- `11.0.0.1` starts with octet 11, so it is outside `10.0.0.0/8`. It also does not belong to the other two RFC 1918 private ranges (`172.16.0.0/12` or `192.168.0.0/16`).
+
+**Conclusion:** The first listed IP is private; the second is not RFC 1918 private. This classification alone does not guarantee internet reachability.
+
+---
+
+## Q12: Write the /20 subnet mask in binary, then dotted decimal.
+
+**Answer:**
+- Binary: `11111111.11111111.11110000.00000000`
+- Dotted decimal: `255.255.240.0`
+
+**Work:**
+
+A `/20` contains twenty 1s (network bits) followed by twelve 0s (host bits): `8 + 8 + 4 = 20` network bits and `4 + 8 = 12` host bits.
+
+```text
+Bit weights: 128 64 32 16 8 4 2 1
+Octet 1:      1   1  1  1 1 1 1 1 -> 255
+Octet 2:      1   1  1  1 1 1 1 1 -> 255
+Octet 3:      1   1  1  1 0 0 0 0 -> 240
+Octet 4:      0   0  0  0 0 0 0 0 ->   0
+```
+
+- Octets 1 and 2: `128 + 64 + 32 + 16 + 8 + 4 + 2 + 1 = 255`.
+- Octet 3: `128 + 64 + 32 + 16 = 240`.
+- Octet 4: `0`.
+
+**Conclusion:** `/20 = 255.255.240.0`.
+
+---
+
+## Q13: For 10.20.37.200/22, find network, last IP, AWS range, and assignable count.
+
+**Answer:**
+- Network: `10.20.36.0/22`
+- Last IP: `10.20.39.255`
+- First AWS-assignable IP: `10.20.36.4`
+- Last AWS-assignable IP: `10.20.39.254`
+- AWS-assignable count: **1,019**
+
+**Work:**
+
+1. `/22` mask = `255.255.252.0`.
+2. Third-octet block size = `256 - 252 = 4`.
+3. Valid third-octet starts are `0, 4, 8, ..., 32, 36, 40, ...`. The octet 37 falls in the block starting at 36.
+4. Network = `10.20.36.0`.
+5. Next network = `10.20.40.0`; the last address before it is `10.20.39.255`.
+6. Host bits = `32 - 22 = 10`. Total addresses = `2^10 = 1,024`.
+7. AWS reserves the first four and final IPv4 address of this subnet:
+   - `10.20.36.0` — network address.
+   - `10.20.36.1` — VPC router reservation.
+   - `10.20.36.2` — DNS reservation.
+   - `10.20.36.3` — reserved for future use.
+   - `10.20.39.255` — final subnet address (traditionally broadcast; AWS VPC does not support broadcast).
+8. First assignable = `10.20.36.4`.
+9. Last assignable = `10.20.39.254`.
+10. AWS assignable = `1,024 - 5 = 1,019`.
+
+---
+
+## Q14: Check four candidate subnets within 10.84.0.0/16 for validity and overlap.
+
+**Answer (first attempt):** Valid subnets: **C, B, A**. Overlap: **Yes**.
+
+**Work:**
+
+The VPC `10.84.0.0/16` covers `10.84.0.0` through `10.84.255.255`.
+
+| Option | Candidate | Contained in VPC? | Aligned network address? | Individual validity and range |
+|---|---|---|---|---|
+| A | `10.84.4.0/22` | Yes | Yes; 4 is divisible by 4 | Valid: `10.84.4.0`–`10.84.7.255` |
+| B | `10.84.6.0/23` | Yes | Yes; 6 is divisible by 2 | Valid: `10.84.6.0`–`10.84.7.255` |
+| C | `10.84.5.0/23` | Yes | **No**; 5 is not divisible by 2 | Invalid: belongs within `10.84.4.0/23` |
+| D | `10.85.0.0/24` | **No** | Yes for a /24 | Invalid: outside VPC |
+
+- `/22` third-octet block size = `2^(24 - 22) = 4`; boundaries are multiples of 4.
+- `/23` third-octet block size = `2^(24 - 23) = 2`; boundaries are even numbers.
+- A contains third octets 4–7, while B contains 6–7. Thus **B is entirely within A**, so the two overlap; AWS would not allow them both to be created as overlapping VPC subnets.
+
+**Fixed:** Valid subnet network addresses are **A and B only**. They overlap each other.
+
+I accidentally selected C in my initial answer even though my written boundary check identified it as invalid. The `/23` CIDR `10.84.5.0/23` is misaligned because 5 is odd. D is outside the VPC. A and B are individually valid CIDR blocks inside the VPC, but they cannot be deployed together there because they overlap.
+
+---
+
+## Q15: Smallest subnet providing at least 500 AWS-assignable IPs.
+
+**Answer (first attempt):** `/23` — correct.
+
+**Work (first attempt):** I identified `2^9 = 512` total addresses, calculated `512 - 5 = 507` assignable addresses, and wrote "2^(32-9) is a /23" when describing the prefix.
+
+**Fixed (calculation notation and proof that one smaller fails):**
+
+- Required assignable = `500`.
+- Required total after accounting for five AWS reservations = `500 + 5 = 505`.
+- Smallest power of two at least 505 = `2^9 = 512`.
+- Host bits = `9`; therefore **CIDR prefix = `32 - 9 = /23`**.
+- `/23` check: `2^(32 - 23) = 2^9 = 512` total and `512 - 5 = 507` AWS assignable. Since `507 >= 500`, it meets the requirement.
+- Next smaller subnet `/24` check: `2^(32 - 24) = 256` total and `256 - 5 = 251` AWS assignable. Since `251 < 500`, it fails.
+
+**Conclusion:** `/23` is the smallest subnet size that satisfies the requirement. The initial CIDR answer was correct; only the exponent notation and the `/24` comparison needed correction/completion.
+
+---
+
+## Q16: Split 10.84.10.0/24 into eight equal subnets; give the prefix and all ranges.
+
+**Answer:** New prefix = **`/27`**.
+
+| # | Network | Full subnet range |
+|---|---|---|
+| 1 | `10.84.10.0/27` | `10.84.10.0`–`10.84.10.31` |
+| 2 | `10.84.10.32/27` | `10.84.10.32`–`10.84.10.63` |
+| 3 | `10.84.10.64/27` | `10.84.10.64`–`10.84.10.95` |
+| 4 | `10.84.10.96/27` | `10.84.10.96`–`10.84.10.127` |
+| 5 | `10.84.10.128/27` | `10.84.10.128`–`10.84.10.159` |
+| 6 | `10.84.10.160/27` | `10.84.10.160`–`10.84.10.191` |
+| 7 | `10.84.10.192/27` | `10.84.10.192`–`10.84.10.223` |
+| 8 | `10.84.10.224/27` | `10.84.10.224`–`10.84.10.255` |
+
+**Work:**
+
+- Need eight equal subnets: `2^3 = 8`; borrow three bits from the `/24` host portion.
+- New CIDR prefix = `24 + 3 = /27`.
+- Host bits per subnet = `32 - 27 = 5`.
+- Addresses per subnet = `2^5 = 32` (also `256 / 8 = 32`).
+- Start values in the fourth octet increment by 32: `0, 32, 64, 96, 128, 160, 192, 224`.
+- Verification = `8 × 32 = 256`, exactly covering the original `/24` without overlap or gaps.
+- AWS-assignable per `/27` = `32 - 5 = 27`.
+
+---
+
+## Q17: For mask 255.255.255.224, find CIDR, total, and AWS-assignable addresses.
+
+**Answer (first attempt):**
+- CIDR prefix: `/27`.
+- Total addresses: `32`.
+- AWS-assignable addresses: `27`.
+
+**Work (first attempt):** I wrote `11110000` for the binary of 224. I correctly calculated `256 - 224 = 32` and `32 - 5 = 27`.
+
+**Fixed (binary conversion):**
+
+The correct binary for decimal 224 is **`11100000`**, not `11110000` (which equals 240).
+
+```text
+Bit weights: 128 64 32 16 8 4 2 1
+224 bits:     1   1  1  0 0 0 0 0
+```
+
+- `128 + 64 + 32 = 224`.
+- Full mask = `11111111.11111111.11111111.11100000`.
+- Network bits = `8 + 8 + 8 + 3 = 27`, so CIDR = `/27`.
+- Host bits = `32 - 27 = 5`.
+- Total addresses = `2^5 = 32`.
+- AWS assignable = `32 - 5 = 27`.
+
+The three original numerical answers were correct; only the binary representation needed correction.
+
+---
+
+## Q18: Design nine nonoverlapping public/private subnets in 10.50.0.0/16 across three AZs.
+
+**Requirements:** Three public subnets with at least 200 AWS-assignable IPs each; six private subnets with at least 1,000 AWS-assignable IPs each; one public and two private subnets per AZ.
+
+**Answer:**
+
+| AZ | Tier | CIDR | Complete address range |
+|---|---|---|---|
+| A | Public | `10.50.0.0/24` | `10.50.0.0`–`10.50.0.255` |
+| A | Private 1 | `10.50.4.0/22` | `10.50.4.0`–`10.50.7.255` |
+| A | Private 2 | `10.50.8.0/22` | `10.50.8.0`–`10.50.11.255` |
+| B | Public | `10.50.1.0/24` | `10.50.1.0`–`10.50.1.255` |
+| B | Private 1 | `10.50.12.0/22` | `10.50.12.0`–`10.50.15.255` |
+| B | Private 2 | `10.50.16.0/22` | `10.50.16.0`–`10.50.19.255` |
+| C | Public | `10.50.2.0/24` | `10.50.2.0`–`10.50.2.255` |
+| C | Private 1 | `10.50.20.0/22` | `10.50.20.0`–`10.50.23.255` |
+| C | Private 2 | `10.50.24.0/22` | `10.50.24.0`–`10.50.27.255` |
+
+**Work — Public subnet sizing:**
+
+- Required per public subnet: `>= 200` AWS-assignable IPv4 addresses.
+- `/25`: `2^(32 - 25) - 5 = 128 - 5 = 123` (too small).
+- `/24`: `2^(32 - 24) - 5 = 256 - 5 = 251` (sufficient).
+- Smallest suitable size is `/24`, with increments of 1 in the third octet.
+
+**Work — Private subnet sizing:**
+
+- Required per private subnet: `>= 1,000` AWS-assignable IPv4 addresses.
+- `/23`: `2^(32 - 23) - 5 = 512 - 5 = 507` (too small).
+- `/22`: `2^(32 - 22) - 5 = 1,024 - 5 = 1,019` (sufficient).
+- Smallest suitable size is `/22`, with increments of 4 in the third octet.
+
+**Work — Alignment, VPC containment, and nonoverlap:**
+
+1. The VPC range is `10.50.0.0`–`10.50.255.255`. All selected CIDRs are within it.
+2. Public `/24` network starts use third octets `0, 1, 2` (each is a valid `/24` network boundary).
+3. Private `/22` network starts use third octets `4, 8, 12, 16, 20, 24` (all multiples of four).
+4. `10.50.3.0/24` is intentionally unallocated; the first private `/22` can then begin at aligned third octet 4.
+5. The public subnet ranges are disjoint. The private ranges run consecutively from third octet 4 through 27 with no overlaps; they do not intersect the public ranges ending in third octet 2.
+6. Every AZ gets exactly one public and two private networks: nine subnets altogether.
+7. Public/private behavior must also be configured with appropriate VPC route tables; a subnet's name alone does not make it public.
+
+**Conclusion:** All nine subnets are CIDR-aligned, nonoverlapping, inside the VPC, distributed over three AZs, and large enough for the required AWS-assignable address counts.
+
+---
+
+## Q19: Select routes for four destinations using longest-prefix matching.
+
+**Given route table:**
+
+| Destination | Target |
+|---|---|
+| `10.20.0.0/16` | `local` |
+| `10.30.0.0/16` | `pcx-0abc` |
+| `0.0.0.0/0` | `igw-0abc` |
+
+**Answer:**
+
+| Destination IP | Selected route |
+|---|---|
+| A. `10.20.22.81` | `10.20.0.0/16 -> local` |
+| B. `10.30.4.4` | `10.30.0.0/16 -> pcx-0abc` |
+| C. `8.8.8.8` | `0.0.0.0/0 -> igw-0abc` |
+| D. `10.99.0.5` | `0.0.0.0/0 -> igw-0abc` |
+
+**Work:**
+
+AWS uses **longest-prefix matching**. A `/16` route is more specific than the `/0` catch-all default route.
+
+- **A:** `10.20.22.81` matches both `10.20.0.0/16` and `0.0.0.0/0`. The `/16` is longer than `/0`, so AWS selects `local`, keeping the route inside the VPC. This is why the internet gateway is not selected even though `/0` matches.
+- **B:** `10.30.4.4` matches `10.30.0.0/16` and `/0`; `/16` wins, so AWS selects the VPC peering target `pcx-0abc`.
+- **C:** `8.8.8.8` matches neither listed `/16`, so AWS selects the default route to `igw-0abc`. Successful internet connectivity still depends on addressing and security configuration.
+- **D:** `10.99.0.5` matches neither `/16`, so AWS also selects `/0 -> igw-0abc`. However, `10.99.0.5` is an RFC 1918 private address within `10.0.0.0/8`; the ordinary public internet cannot deliver traffic to it. Without an appropriate private path, the destination is not reachable. Route selection is not the same as successful delivery.
+
+**Prefix comparison for A:** `/16` fixes 16 network bits, while `/0` fixes zero. `16 > 0`, so the local `/16` route wins regardless of route-table row order.
+
+---
+
+## Q20: Which VPC CIDRs do NOT overlap on-premises 10.0.0.0/12? Prove in binary.
+
+**Answer (first attempt):** **A and D** do not overlap the on-premises network.
+
+```text
+[x] A. 10.20.0.0/16
+[ ] B. 10.8.0.0/16
+[ ] C. 10.15.0.0/16
+[x] D. 10.16.0.0/12
+```
+
+**Work:**
+
+A `/12` fixes the first octet (decimal 10 = binary `00001010`) and the first four bits of the second octet.
+
+For `10.0.0.0/12`, the second octet is `0 = 00000000`, so the fixed high four bits are `0000`. All matching second octets run from decimal 0 through 15.
+
+**On-premises range:** `10.0.0.0`–`10.15.255.255`.
+
+| Candidate | Second octet decimal | Second octet binary | Upper four bits | Overlap? |
+|---|---:|---|---|---|
+| On-prem | 0 | `00000000` | `0000` | Reference |
+| A | 20 | `00010100` | `0001` | No |
+| B | 8 | `00001000` | `0000` | Yes |
+| C | 15 | `00001111` | `0000` | Yes |
+| D | 16 | `00010000` | `0001` | No |
+
+**Address-range proof:**
+
+- A, `10.20.0.0/16`: `10.20.0.0`–`10.20.255.255`, outside the on-prem `/12`. **No overlap.**
+- B, `10.8.0.0/16`: `10.8.0.0`–`10.8.255.255`, entirely inside the on-prem `/12`. **Overlaps.**
+- C, `10.15.0.0/16`: `10.15.0.0`–`10.15.255.255`, entirely inside the on-prem `/12`. **Overlaps.**
+- D, `10.16.0.0/12`: `10.16.0.0`–`10.31.255.255`, beginning immediately after the on-prem range ends. **No overlap.**
+
+**Conclusion for the question's overlap test:** **A and D**.
+
+**Additional observations:**
+
+1. A is a subset of D. Although both avoid the on-premises block, A and D overlap **each other** and would create addressing conflicts if used as overlapping VPC networks in a connected design.
+2. An AWS IPv4 VPC CIDR is permitted to have a prefix from `/16` to `/28`. Therefore, D (`/12`) passes the mathematical **nonoverlap** test but is too large to create as an AWS VPC CIDR. A (`10.20.0.0/16`) is the only listed candidate that both avoids the on-premises block and meets AWS's IPv4 VPC CIDR size restriction.
+
+---
+
+## Submission review
+
+- [x] Twenty subnetting questions answered.
+- [x] Arithmetic, bit weights, CIDR boundaries, and address ranges shown.
+- [x] First attempts retained where corrections were needed.
+- [x] **Fixed:** explanations included for Q2, Q8, Q14, Q15, and Q17.
+- [x] AWS-specific reservations and implementation caveats noted where relevant.
+
+**End of subnetting practice — Alex Petit**
