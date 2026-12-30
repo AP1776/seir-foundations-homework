@@ -23,11 +23,11 @@
 | 1 | Required reading, videos, Section 27 quiz | Student-reported complete | No quiz/reading screenshot in this package |
 | 2 | Personalized network architecture | File prepared | [network_architecture_AlexPetit.txt](network_architecture_AlexPetit.txt) |
 | 3 | VPC plus three public subnets | Student-reported complete | Six network checks reported passed; subnet IDs appear in EC2 inventory |
-| 4 | Three EC2 instances, web pages, lab notes | Screenshot-confirmed at capture | [Console](screenshots/ec2-instances-list.webp) · [A](screenshots/instance-a.webp) · [B](screenshots/instance-b.webp) · [C](screenshots/instance-c.webp) |
-| 5 | Cisco Binary Game | Screenshot-confirmed | [Game screenshot](screenshots/cisco-binary-game.webp) — 8,250 points, Level 4 |
+| 4 | Three EC2 instances, web pages, lab notes | Screenshot-confirmed at capture | [Console](screenshots/ec2-instances-list.jpg) · [A](screenshots/instance-a.jpg) · [B](screenshots/instance-b.jpg) · [C](screenshots/instance-c.jpg) |
+| 5 | Cisco Binary Game | Screenshot-confirmed | [Game screenshot](screenshots/cisco-binary-game.jpg) — 8,250 points, Level 4 |
 | 6 | Twenty subnetting exercises | Written file complete | [subnetting_practice_AlexPetit.txt](subnetting_practice_AlexPetit.txt) |
 | 7 | README and evidence tables | Prepared | [README.md](README.md) and this document |
-| 8 | Git commit and push | Pending | Add commit/repository proof after push |
+| 8 | Git commit and push | Student-reported complete | [GitHub homework repository](https://github.com/AP1776/seir-foundations-homework/tree/main/module1/lesson4_vpc); latest commit not independently inspected |
 | 9 | Terminate instances / clean up VPC | Pending | Complete only after evidence and submission are secure |
 
 ## 3. EC2 instance and subnet inventory
@@ -47,7 +47,7 @@ These identifiers and addresses were recorded from the Week 7 lab. **Public IP a
 | OS / AMI description | Balerica Amazon Linux 2023 class AMI | Same | Same |
 | HTTP server | Apache (`httpd`) | Apache (`httpd`) | Apache (`httpd`) |
 | Status at capture | Running; 3/3 checks passed | Running; 3/3 checks passed | Running; 3/3 checks passed |
-| HTTP page screenshot | [A](screenshots/instance-a.webp) | [B](screenshots/instance-b.webp) | [C](screenshots/instance-c.webp) |
+| HTTP page screenshot | [A](screenshots/instance-a.jpg) | [B](screenshots/instance-b.jpg) | [C](screenshots/instance-c.jpg) |
 
 ## 4. Planned subnet and address table
 
@@ -71,31 +71,31 @@ The proposed `/24` boundaries below match the observed EC2 private addresses and
 
 | Evidence ID | Path | Screenshot content | Supports | Does **not** establish |
 |---|---|---|---|---|
-| E-01 | [EC2 console listing](screenshots/ec2-instances-list.webp) | Three EC2 rows, captured instance attributes and health indicators | Instance deployment and historical status | Current instance status or VPC route-table details |
-| E-02 | [Instance A page](screenshots/instance-a.webp) | Apache page with `10.190.1.165`, `us-east-1a` and VPC ID | HTTP webpage content in AZ A | Exact subnet CIDR or security-group rules |
-| E-03 | [Instance B page](screenshots/instance-b.webp) | Apache page with `10.190.2.205`, `us-east-1b` and VPC ID | HTTP webpage content in AZ B | Exact subnet CIDR or security-group rules |
-| E-04 | [Instance C page](screenshots/instance-c.webp) | Apache page with dinner photograph, `10.190.3.107`, `us-east-1c` and VPC ID | Customized HTTP webpage in AZ C | Exact subnet CIDR or current server availability |
-| E-05 | [Cisco Binary Game](screenshots/cisco-binary-game.webp) | Game Over screen, score 8,250, Level 4 | Game completion screenshot | A course scoring threshold not provided in evidence |
+| E-01 | [EC2 console listing](screenshots/ec2-instances-list.jpg) | Three EC2 rows, captured instance attributes and health indicators | Instance deployment and historical status | Current instance status or VPC route-table details |
+| E-02 | [Instance A page](screenshots/instance-a.jpg) | Apache page with `10.190.1.165`, `us-east-1a` and VPC ID | HTTP webpage content in AZ A | Exact subnet CIDR or security-group rules |
+| E-03 | [Instance B page](screenshots/instance-b.jpg) | Apache page with `10.190.2.205`, `us-east-1b` and VPC ID | HTTP webpage content in AZ B | Exact subnet CIDR or security-group rules |
+| E-04 | [Instance C page](screenshots/instance-c.jpg) | Apache page with dinner photograph, `10.190.3.107`, `us-east-1c` and VPC ID | Customized HTTP webpage in AZ C | Exact subnet CIDR or current server availability |
+| E-05 | [Cisco Binary Game](screenshots/cisco-binary-game.jpg) | Game Over screen, score 8,250, Level 4 | Game completion screenshot | A course scoring threshold not provided in evidence |
 
 ### E-01 — EC2 console
 
-![EC2 instances console](screenshots/ec2-instances-list.webp)
+![EC2 instances console](screenshots/ec2-instances-list.jpg)
 
 ### E-02 — EC2-A, us-east-1a
 
-![EC2 instance A HTTP page](screenshots/instance-a.webp)
+![EC2 instance A HTTP page](screenshots/instance-a.jpg)
 
 ### E-03 — EC2-B, us-east-1b
 
-![EC2 instance B HTTP page](screenshots/instance-b.webp)
+![EC2 instance B HTTP page](screenshots/instance-b.jpg)
 
 ### E-04 — EC2-C, us-east-1c
 
-![EC2 instance C HTTP page](screenshots/instance-c.webp)
+![EC2 instance C HTTP page](screenshots/instance-c.jpg)
 
 ### E-05 — Cisco Binary Game
 
-![Cisco Binary Game score 8250 level 4](screenshots/cisco-binary-game.webp)
+![Cisco Binary Game score 8250 level 4](screenshots/cisco-binary-game.jpg)
 
 ## 6. Validation notes
 
@@ -112,7 +112,7 @@ The proposed `/24` boundaries below match the observed EC2 private addresses and
 | 20 subnetting problems and work | 20 entries with calculations and corrections | Written file present |
 | Exact VPC and public-subnet CIDR values | Not established by current screenshots | Verify from AWS if required |
 | IGW, route table, security group and NACL details | Not established by current screenshots | Not claimed as verified |
-| GitHub push | Not yet evidenced | Pending |
+| GitHub push | Completed, per student confirmation | Student-reported; remote not independently inspected |
 | Resource termination and VPC cleanup | Not yet evidenced | Pending |
 
 ## 7. File and submission checklist
@@ -125,7 +125,7 @@ The proposed `/24` boundaries below match the observed EC2 private addresses and
 - [x] Three EC2 web-page screenshots included
 - [x] Cisco Binary Game screenshot included
 - [ ] Confirm exact VPC/subnet CIDRs in AWS if the class requires deployed CIDR evidence
-- [ ] Commit and push to GitHub; inspect Markdown links in repository
+- [x] Commit and push to GitHub (student-reported; verify updated screenshot links after pushing these corrections)
 - [ ] Confirm all evidence is safely saved and no later exercise requires the resources
 - [ ] Terminate EC2 instances and remove lab-only VPC resources when appropriate
 

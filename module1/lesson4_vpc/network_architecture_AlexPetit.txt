@@ -140,10 +140,10 @@ The following was reported or demonstrated during the Week 7 work:
 
 **Evidence file names (from the separately prepared Week 7 Stage 4 bundle):**
 
-- `screenshots/ec2-instances-list.webp`
-- `screenshots/instance-a.webp`
-- `screenshots/instance-b.webp`
-- `screenshots/instance-c.webp`
+- `screenshots/ec2-instances-list.jpg`
+- `screenshots/instance-a.jpg`
+- `screenshots/instance-b.jpg`
+- `screenshots/instance-c.jpg`
 
 ## 8. Verification Notes Before Final Submission
 

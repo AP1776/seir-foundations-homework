@@ -20,11 +20,11 @@ The EC2 and subnet IDs below were recorded during the lab. **IP addresses and in
 | 1 | Reading, videos, and Section 27 quiz | Completed, student-reported | Course activity; no separate screenshot in this package |
 | 2 | Personalized network architecture | Document prepared | [Network architecture](network_architecture_AlexPetit.txt) |
 | 3 | Build VPC and three public subnets | Completed, student-reported; six networking checks passed | VPC/subnet IDs and EC2 associations in the inventory below |
-| 4 | Launch three EC2 instances, screenshots, and notes | Completed and documented | [Evidence tables](evidence_tables.md#ec2-instance-and-subnet-inventory) and [EC2 console screenshot](screenshots/ec2-instances-list.webp) |
-| 5 | Cisco Binary Game and screenshot | Completed; score **8,250**, level **4** | [Binary Game screenshot](screenshots/cisco-binary-game.webp) |
+| 4 | Launch three EC2 instances, screenshots, and notes | Completed and documented | [Evidence tables](evidence_tables.md#ec2-instance-and-subnet-inventory) and [EC2 console screenshot](screenshots/ec2-instances-list.jpg) |
+| 5 | Cisco Binary Game and screenshot | Completed; score **8,250**, level **4** | [Binary Game screenshot](screenshots/cisco-binary-game.jpg) |
 | 6 | Twenty subnetting questions with work shown | All 20 reviewed and documented | [Subnetting practice](subnetting_practice_AlexPetit.txt) |
 | 7 | README and evidence tables | **Prepared in this package** | `README.md` and `evidence_tables.md` |
-| 8 | Commit and push to GitHub | Pending — do not claim completed before pushing | Add repository URL or commit after push |
+| 8 | Commit and push to GitHub | Completed — student-reported | [GitHub homework repository](https://github.com/AP1776/seir-foundations-homework/tree/main/module1/lesson4_vpc) |
 | 9 | Terminate EC2 instances and clean up lab VPC | Pending — do only after submission evidence is preserved | Verify resource deletion in AWS after cleanup |
 
 ## Architecture and address plan
@@ -74,12 +74,12 @@ All three instances used `t3.micro`. At the time of the recorded EC2 console scr
 
 | Screenshot | Captured evidence |
 |---|---|
-| [Instances list](screenshots/ec2-instances-list.webp) | Three EC2 rows, identifiers, placement, and captured status checks |
-| [Instance A](screenshots/instance-a.webp) | Apache page; private IP `10.190.1.165`, AZ `us-east-1a`, VPC ID |
-| [Instance B](screenshots/instance-b.webp) | Apache page; private IP `10.190.2.205`, AZ `us-east-1b`, VPC ID |
-| [Instance C](screenshots/instance-c.webp) | Customized Apache page with dinner photograph; private IP `10.190.3.107`, AZ `us-east-1c`, VPC ID |
+| [Instances list](screenshots/ec2-instances-list.jpg) | Three EC2 rows, identifiers, placement, and captured status checks |
+| [Instance A](screenshots/instance-a.jpg) | Apache page; private IP `10.190.1.165`, AZ `us-east-1a`, VPC ID |
+| [Instance B](screenshots/instance-b.jpg) | Apache page; private IP `10.190.2.205`, AZ `us-east-1b`, VPC ID |
+| [Instance C](screenshots/instance-c.jpg) | Customized Apache page with dinner photograph; private IP `10.190.3.107`, AZ `us-east-1c`, VPC ID |
 
-![EC2 A web page](screenshots/instance-a.webp)
+![EC2 A web page](screenshots/instance-a.jpg)
 
 For all four screenshots, descriptions, and evidence limitations, see [evidence_tables.md](evidence_tables.md).
 
@@ -87,7 +87,7 @@ For all four screenshots, descriptions, and evidence limitations, see [evidence_
 
 A screenshot records **Game Over**, **score 8,250**, and **Level 4**. The score is documented by the image; no separate claim about a required minimum score is made.
 
-![Cisco Binary Game — score 8250, level 4](screenshots/cisco-binary-game.webp)
+![Cisco Binary Game — score 8250, level 4](screenshots/cisco-binary-game.jpg)
 
 ## Subnetting practice
 
@@ -100,11 +100,11 @@ The [subnetting practice file](subnetting_practice_AlexPetit.txt) contains 20 co
 | [`network_architecture_AlexPetit.txt`](network_architecture_AlexPetit.txt) | Personalized design, EC2 network data, CIDR calculations, architecture and routing notes |
 | [`subnetting_practice_AlexPetit.txt`](subnetting_practice_AlexPetit.txt) | All 20 subnetting questions with calculations and corrections |
 | [`evidence_tables.md`](evidence_tables.md) | Detailed inventories, source-to-claim mapping, screenshot references, and verification notes |
-| [`screenshots/ec2-instances-list.webp`](screenshots/ec2-instances-list.webp) | EC2 console view |
-| [`screenshots/instance-a.webp`](screenshots/instance-a.webp) | HTTP evidence for AZ A |
-| [`screenshots/instance-b.webp`](screenshots/instance-b.webp) | HTTP evidence for AZ B |
-| [`screenshots/instance-c.webp`](screenshots/instance-c.webp) | HTTP evidence for AZ C |
-| [`screenshots/cisco-binary-game.webp`](screenshots/cisco-binary-game.webp) | Cisco Binary Game score and level |
+| [`screenshots/ec2-instances-list.jpg`](screenshots/ec2-instances-list.jpg) | EC2 console view |
+| [`screenshots/instance-a.jpg`](screenshots/instance-a.jpg) | HTTP evidence for AZ A |
+| [`screenshots/instance-b.jpg`](screenshots/instance-b.jpg) | HTTP evidence for AZ B |
+| [`screenshots/instance-c.jpg`](screenshots/instance-c.jpg) | HTTP evidence for AZ C |
+| [`screenshots/cisco-binary-game.jpg`](screenshots/cisco-binary-game.jpg) | Cisco Binary Game score and level |
 
 ## Verification scope and remaining actions
 
@@ -114,7 +114,7 @@ The [subnetting practice file](subnetting_practice_AlexPetit.txt) contains 20 co
 
 **Architecture plan, not verified deployed CIDRs:** `10.190.0.0/16`, the three public `/24` CIDRs, and six proposed private `/24` networks. Confirm from the VPC and Subnets consoles if the homework requires the exact deployed ranges.
 
-**Still to complete:** commit and push the submission folder to GitHub; verify it is visible in the repository; only then terminate the homework EC2 instances and clean up the lab VPC and dependent resources when no longer needed for another exercise. Do not delete live resources merely because they appear in this README.
+**Still to complete:** verify the updated files and screenshot links in GitHub; then terminate the homework EC2 instances and clean up the lab VPC and dependent resources when no longer needed for another exercise. Do not delete live resources merely because they appear in this README.
 
 ---
 
