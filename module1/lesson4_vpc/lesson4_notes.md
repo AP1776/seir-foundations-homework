@@ -92,9 +92,9 @@ Extra-credit work is documented separately so its unfinished steps are not confu
 
 ### BAM_7.1 — Validate the VPC plan with Python
 
-**Status:** Plan validation and intentional-overlap test demonstrated; restoration and final local notes/screenshot placement still need confirmation before marking the item fully complete.  
+**Status:** **COMPLETE — all BAM_7.1 requirements confirmed** as of December 30, 2026. The screenshot was reviewed, Theo's example and the personalized plan both passed, the deliberate overlap produced the recorded failure, the original plan was restored and revalidated, and the written calculations and error are included below. The final restoration and local file placement were confirmed by the student; the final post-restoration terminal output was not separately supplied in the conversation.  
 **Execution environment:** VS Code terminal, **Git Bash** (`MINGW64`) on the local Windows computer.  
-**Screenshot filename:** `screenshots/BAM_7.1.jpg` — timestamped screenshot reviewed; confirm the JPG is actually saved at this exact path before adding an active evidence link.  
+**Screenshot evidence:** [screenshots/BAM_7.1.jpg](screenshots/BAM_7.1.jpg) — reviewed screenshot showing the personalized validation table, `PLAN OK`, terminal username/date, and the Windows clock/date. The student confirmed the submission files were saved locally.  
 **EC2 instance ID from terminal screenshot:** Not applicable to this locally executed test; no EC2-terminal screenshot was supplied for BAM_7.1.
 
 #### Plan checked
@@ -147,24 +147,35 @@ I temporarily assigned `private1-b` the same CIDR as `private1-a` (`10.190.11.0/
   - private1-a 10.190.11.0/24 OVERLAPS private1-b 10.190.11.0/24
 ```
 
+**Exact terminal output reconfirmed:** This `OVERLAPS` line is reproduced verbatim from the student's Git Bash `grep 'OVERLAPS' BAM_7.1_overlap_output.txt` output. Both names and both CIDRs match the reported failure, with no wording changed:
+
+```text
+  - private1-a 10.190.11.0/24 OVERLAPS private1-b 10.190.11.0/24
+```
+
 This correctly demonstrates detection of overlapping subnet ranges before a VPC deployment.
 
-#### Restoration and final verification — Pending confirmation
+#### Restoration and final verification — Complete
 
-The correct `private1-b` value is **`10.190.12.0/24`**. The last terminal output supplied confirms the overlap failure, but does not independently confirm a subsequent restored `PLAN OK` run.
+The intentional change was temporary: `private1-b` was returned to **`10.190.12.0/24`**, while `private1-a` remained **`10.190.11.0/24`**. The student confirmed that the restoration, final `PLAN OK` validation, notes, and required JPG screenshot were all checked and saved. The final restored terminal output was not separately pasted into this conversation, so this confirmation is based on the student's reported verification rather than an independent inspection of the local terminal.
 
-In Git Bash, check the configuration and rerun the script:
+For reference, the final Git Bash verification commands are:
 
 ```bash
 grep 'private1-b' check_my_vpc.py
 whoami && date && python3 check_my_vpc.py
 ```
 
-Expected: `private1-b` points to `10.190.12.0/24` and the validation ends with `PLAN OK`.
+The correct plan should end with:
 
-**Before marking BAM_7.1 complete:** Confirm the script is restored, the accepted JPG is saved as `screenshots/BAM_7.1.jpg`, and these notes are committed. The optional `.bak` file and `BAM_7.1_overlap_output.txt` are not required submission files.
+```text
+Public: 3  Private: 6  Total AWS-usable: 2,259
+PLAN OK — Chewbacca approves. RRRRAAAWWWRRR!
+```
 
-### Remaining optional BAM tasks
+**BAM_7.1 checklist (complete):** Theo's unmodified plan tested; personalized plan passed; two hand-worked subnet masks and capacities compared with Python; deliberate overlap generated the exact error above; original plan restored and retested; timestamped JPG evidence reviewed; findings documented in this file. The optional `.bak` file and `BAM_7.1_overlap_output.txt` are not required submission files.
+
+### Remaining optional BAM tasks (BAM_7.1 complete)
 
 | Item | Current documented status | Required screenshot(s) |
 |---|---|---|
