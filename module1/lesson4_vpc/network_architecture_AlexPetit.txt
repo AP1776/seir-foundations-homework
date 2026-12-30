@@ -12,7 +12,7 @@
 
 My Week 7 AWS network separates three public web-server subnets across three Availability Zones for resiliency and fault isolation. Each public subnet contains one Amazon Linux EC2 instance running Apache HTTP Server and a custom webpage that displays network metadata. The network design also shows how two private tiers could be added without changing the public subnet numbering scheme.
 
-**Addressing convention:** I use RFC 1918 private IPv4 space, with the third octet indicating the subnet tier and Availability Zone. My EC2 private addresses all begin with `10.190`, so the **proposed, personalized VPC address plan** is `10.190.0.0/16`. This CIDR and the individual `/24` subnet boundaries must be confirmed from the VPC/Subnets console; the saved evidence directly verifies the VPC ID, subnet IDs, EC2 private IPs, and Availability Zones, but not the actual CIDR settings.
+**Addressing convention:** I use RFC 1918 private IPv4 space, with the third octet indicating the subnet tier and Availability Zone. My EC2 private addresses all begin with `10.190`, so the **proposed, personalized VPC address plan** is `10.190.0.0/16`. This CIDR and the individual `/24` subnet boundaries must be confirmed from the VPC/Subnets console; the public webpage screenshots support the displayed VPC ID, EC2 private IPs, and Availability Zones; subnet IDs were recorded during the lab rather than independently demonstrated by these particular screenshots. The actual CIDR settings are not established by the screenshot set.
 
 ### Network roles
 
@@ -66,7 +66,7 @@ The following information was captured during the Week 7 lab, rather than inferr
 | Operating system | Amazon Linux 2023 custom class AMI | Amazon Linux 2023 custom class AMI | Amazon Linux 2023 custom class AMI |
 | Web server | Apache HTTP Server | Apache HTTP Server | Apache HTTP Server |
 
-All three observed EC2 instances belonged to VPC `vpc-03d1ad4a65b5e4477`. Their HTTP pages were successfully accessed during the lab, and the EC2 list showed all three running with `3/3` status checks passed **at the time the evidence was captured**. These are historical observations, not claims about their current running state.
+All three observed EC2 instances belonged to VPC `vpc-03d1ad4a65b5e4477`. Their HTTP pages were successfully accessed during the lab, and the EC2 list was reported to show all three running with `3/3` status checks passed **at the time of the lab**. That separate console screenshot is not part of the required screenshot filenames supplied for this repository. These are historical observations, not claims about their current running state.
 
 ## 4. Logical Topology
 
@@ -136,14 +136,17 @@ The following was reported or demonstrated during the Week 7 work:
 2. Three distinct EC2 instances were launched in three separate Availability Zones with distinct private IPv4 addresses.
 3. All three custom Apache HTTP pages loaded via public addresses during capture.
 4. Their pages displayed matching VPC ID `vpc-03d1ad4a65b5e4477` and the respective private IP/AZ values.
-5. The EC2 Instances screenshot showed all three instances running and passing `3/3` status checks at capture time.
+5. The EC2 Instances console was observed during the lab showing three instances running with `3/3` status checks; this is a recorded lab observation rather than an attached console screenshot in the specified screenshot set.
 
-**Evidence file names (from the separately prepared Week 7 Stage 4 bundle):**
+**Screenshot evidence in this repository (the instructor-specified filenames):**
 
-- `screenshots/ec2-instances-list.jpg`
-- `screenshots/instance-a.jpg`
-- `screenshots/instance-b.jpg`
-- `screenshots/instance-c.jpg`
+- [Public subnet A web page](screenshots/public_subnet_a.jpg) — `us-east-1a`.
+- [Public subnet B web page](screenshots/public_subnet_b.jpg) — `us-east-1b`.
+- [Public subnet C web page](screenshots/public_subnet_c.jpg) — `us-east-1c`.
+- [Cisco Binary Game](screenshots/binary_game_high_score.jpg) — game evidence; indexed in `README.md`.
+- [Section 27 quiz](screenshots/Maarek_Section27_quiz.jpg) — quiz evidence; indexed in `README.md`.
+
+The [Section 8 evidence tables](README.md#8-main-homework-evidence-tables) are incorporated into `README.md`. This uses the required repository naming convention; the evidence tables are in the README and the screenshots are named `public_subnet_a.jpg`, `public_subnet_b.jpg`, and `public_subnet_c.jpg`.
 
 ## 8. Verification Notes Before Final Submission
 

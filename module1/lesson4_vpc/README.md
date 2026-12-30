@@ -2,120 +2,166 @@
 
 **Student:** Alex Petit  
 **Course:** Balerica SEIR Foundations  
-**AWS Region:** `us-east-1` (US East — N. Virginia)  
-**VPC Name:** `alex-petit-vpc`  
-**VPC ID:** `vpc-03d1ad4a65b5e4477`  
-**Evidence capture:** December 2026; the Stage 4 EC2 evidence was documented on December 5, 2026.
+**AWS region:** `us-east-1` (N. Virginia)  
+**VPC name:** `alex-petit-vpc`  
+**Recorded VPC ID:** `vpc-03d1ad4a65b5e4477`  
+**Repository directory:** `module1/lesson4_vpc/`
 
-## Overview
+## 1. Overview
 
-This Week 7 lab covers IPv4 CIDR notation and RFC 1918 addressing, an AWS VPC with public subnets in three Availability Zones, three EC2 web servers, a Cisco Binary Game exercise, and twenty subnetting questions with calculations. This repository folder collects the network design, screenshots, lab observations, and written exercises.
+This Week 7 submission documents the required networking reading and quiz, a personalized VPC architecture, three public subnet/EC2 web-server labs across three Availability Zones, a Cisco Binary Game result, and 20 worked subnetting exercises. The evidence tables for **Section 8** are included **in this README**, following the folder organization required by the assignment.
 
-The EC2 and subnet IDs below were recorded during the lab. **IP addresses and instance state describe the time of capture, not current AWS resources.** The specific VPC and subnet CIDR blocks shown in the address *plan* are based on the class numbering convention and observed EC2 private addresses; the actual AWS CIDR settings were not independently captured in the available screenshots.
+All links below are **relative to this README**. Screenshot names match the exact `screenshots/` filenames in this repository, including capitalization and underscores. No WebP files are linked.
 
-## Homework checklist
+## 2. Main homework checklist
 
-| Stage | Task | Documentation status | Evidence |
-|---:|---|---|---|
-| 1 | Reading, videos, and Section 27 quiz | Completed, student-reported | Course activity; no separate screenshot in this package |
-| 2 | Personalized network architecture | Document prepared | [Network architecture](network_architecture_AlexPetit.txt) |
-| 3 | Build VPC and three public subnets | Completed, student-reported; six networking checks passed | VPC/subnet IDs and EC2 associations in the inventory below |
-| 4 | Launch three EC2 instances, screenshots, and notes | Completed and documented | [Evidence tables](evidence_tables.md#ec2-instance-and-subnet-inventory) and [EC2 console screenshot](screenshots/ec2-instances-list.jpg) |
-| 5 | Cisco Binary Game and screenshot | Completed; score **8,250**, level **4** | [Binary Game screenshot](screenshots/cisco-binary-game.jpg) |
-| 6 | Twenty subnetting questions with work shown | All 20 reviewed and documented | [Subnetting practice](subnetting_practice_AlexPetit.txt) |
-| 7 | README and evidence tables | **Prepared in this package** | `README.md` and `evidence_tables.md` |
-| 8 | Commit and push to GitHub | Completed — student-reported | [GitHub homework repository](https://github.com/AP1776/seir-foundations-homework/tree/main/module1/lesson4_vpc) |
-| 9 | Terminate EC2 instances and clean up lab VPC | Pending — do only after submission evidence is preserved | Verify resource deletion in AWS after cleanup |
+| Stage | Requirement | Status / evidence |
+|---|---|---|
+| 1 | Reading, videos, Section 27 quiz | Completed (student-reported); [Section 27 quiz screenshot](screenshots/Maarek_Section27_quiz.jpg) |
+| 2 | Personalized network architecture | [network_architecture_AlexPetit.txt](network_architecture_AlexPetit.txt) |
+| 3 | VPC plus three public subnets | Completed (student-reported); three public subnet web-page screenshots appear below; six checks reported passed |
+| 4 | Three EC2 instances and lab notes | EC2 evidence in Sections 4 and 8; [lesson4_notes.md](lesson4_notes.md) |
+| 5 | Cisco Binary Game | [Binary Game screenshot](screenshots/binary_game_high_score.jpg), 8,250 points, Level 4 |
+| 6 | 20 subnetting problems with work and corrections | [subnetting_practice_AlexPetit.txt](subnetting_practice_AlexPetit.txt) |
+| 7 | README and evidence tables | Both provided in this `README.md` (see Section 8) |
+| 8 | Commit and push to GitHub | Completed, as reported by student; [repository folder](https://github.com/AP1776/seir-foundations-homework/tree/main/module1/lesson4_vpc) |
+| 9 | Terminate EC2 instances and delete homework VPC | **Not independently verified**; confirm only after all necessary work and evidence are saved |
 
-## Architecture and address plan
+## 3. Personalized architecture plan
 
-The lab uses three public web-server instances distributed across `us-east-1a`, `us-east-1b`, and `us-east-1c`. Each instance ran Apache HTTP Server on an Amazon Linux 2023 custom class AMI, with a page displaying its private IP address, Availability Zone, and common VPC ID.
+- **Logical VPC CIDR:** `10.190.0.0/16`, an RFC 1918 private IPv4 address range.
+- **Planned public tier:** one `/24` subnet in each of three Availability Zones.
+- **Planned private tiers:** one application-tier `/24` and one database-tier `/24` per Availability Zone. These are part of the design, **not proof of six deployed private subnets**.
+- **Per `/24`:** `2^(32-24) = 256` addresses, of which `256 - 5 = 251` are normally AWS-assignable.
 
-**Proposed/personalized address plan — not independently console-verified:**
-
-| Availability Zone | Public subnet CIDR in plan | Application tier (proposed only) | Database tier (proposed only) |
+| Tier | `us-east-1a` | `us-east-1b` | `us-east-1c` |
 |---|---|---|---|
-| `us-east-1a` | `10.190.1.0/24` | `10.190.11.0/24` | `10.190.21.0/24` |
-| `us-east-1b` | `10.190.2.0/24` | `10.190.12.0/24` | `10.190.22.0/24` |
-| `us-east-1c` | `10.190.3.0/24` | `10.190.13.0/24` | `10.190.23.0/24` |
+| Public | `10.190.1.0/24` | `10.190.2.0/24` | `10.190.3.0/24` |
+| Private 1 — application (planned) | `10.190.11.0/24` | `10.190.12.0/24` | `10.190.13.0/24` |
+| Private 2 — database (planned) | `10.190.21.0/24` | `10.190.22.0/24` | `10.190.23.0/24` |
 
-The illustrative VPC CIDR is `10.190.0.0/16`. The **public** subnets were built for this exercise; the **private application/database** entries are an architectural extension, **not evidence of deployed private subnets or databases**. Confirm actual VPC/subnet CIDR values against AWS before representing the plan as the deployed configuration.
+**Verification scope:** The public-instance private IPs and recorded subnet IDs are known from the lab. The exact AWS VPC/subnet CIDR settings were not independently verified from the available screenshot evidence; the CIDRs above represent the personalized address plan. See [network_architecture_AlexPetit.txt](network_architecture_AlexPetit.txt) for the topology, CIDR calculations, and routing/security considerations.
+
+## 4. Recorded EC2 and public subnet inventory
+
+The following data is a historical lab record, **not a claim that these instances are still running**.
+
+| Resource | Public A | Public B | Public C |
+|---|---|---|---|
+| AZ | `us-east-1a` | `us-east-1b` | `us-east-1c` |
+| EC2 name | `alex-petit-ec2-a` | `alex-petit-ec2-b` | `alex-petit-ec2-c` |
+| EC2 ID | `i-0ffca3caae45a5acd` | `i-08c15d085df383c02` | `i-0693948b18ae2e3fe` |
+| Subnet ID | `subnet-07c0aa1beab070bf0` | `subnet-08b6c61b0c885207e` | `subnet-0442b455b5125a3d3` |
+| Private IP | `10.190.1.165` | `10.190.2.205` | `10.190.3.107` |
+| Public IP at capture | `3.94.132.9` | `54.161.22.1` | `3.239.231.41` |
+| Instance type | `t3.micro` | `t3.micro` | `t3.micro` |
+| Software | Amazon Linux 2023 class AMI, Apache HTTP Server | Same | Same |
+| Screenshot | [public_subnet_a.jpg](screenshots/public_subnet_a.jpg) | [public_subnet_b.jpg](screenshots/public_subnet_b.jpg) | [public_subnet_c.jpg](screenshots/public_subnet_c.jpg) |
+
+All three public web pages were reached at the time evidence was captured. They displayed distinct private IPs/AZs and the common recorded VPC identifier. The live status of these historical EC2 resources is not asserted here.
+
+## 5. Lab notes and observations
+
+The [lesson4_notes.md](lesson4_notes.md) file contains the lab narrative and command/verification notes. Any optional BAM extra-credit work belongs in its own **BAM** section in that file. This main-homework README does not mark unfinished extra-credit tasks as complete.
+
+## 6. Cisco Binary Game
+
+The recorded Cisco Binary Game screenshot shows a **score of 8,250 at Level 4**.
+
+[View binary_game_high_score.jpg](screenshots/binary_game_high_score.jpg)
+
+## 7. Subnetting practice
+
+The [subnetting_practice_AlexPetit.txt](subnetting_practice_AlexPetit.txt) file contains all **20 questions**, calculations, binary work, and corrections documented with `Fixed:` where applicable. The original attempts are preserved as required by the exercise.
+
+## 8. Main homework evidence tables
+
+### 8.1 Deliverables and required filenames
+
+| Section / task | File or image | Evidence |
+|---|---|---|
+| Reading / Section 27 quiz | [Maarek_Section27_quiz.jpg](screenshots/Maarek_Section27_quiz.jpg) | Quiz screenshot |
+| Section 4 architecture | [network_architecture_AlexPetit.txt](network_architecture_AlexPetit.txt) | VPC subnet design and calculations |
+| Section 5 public subnet A | [public_subnet_a.jpg](screenshots/public_subnet_a.jpg) | Apache web page, AZ A |
+| Section 5 public subnet B | [public_subnet_b.jpg](screenshots/public_subnet_b.jpg) | Apache web page, AZ B |
+| Section 5 public subnet C | [public_subnet_c.jpg](screenshots/public_subnet_c.jpg) | Apache web page, AZ C |
+| Section 5.5 lab notes | [lesson4_notes.md](lesson4_notes.md) | Narrative and troubleshooting notes |
+| Binary Game | [binary_game_high_score.jpg](screenshots/binary_game_high_score.jpg) | Score 8,250; Level 4 |
+| Section 7 subnetting | [subnetting_practice_AlexPetit.txt](subnetting_practice_AlexPetit.txt) | 20 completed questions and worked solutions |
+| Section 8 evidence | This `README.md` | Consolidated evidence tables and linked screenshot gallery |
+
+### 8.2 Screenshots (exact repo paths)
+
+| Image path relative to `lesson4_vpc/` | Contents | Status |
+|---|---|---|
+| [`screenshots/Maarek_Section27_quiz.jpg`](screenshots/Maarek_Section27_quiz.jpg) | Section 27 quiz | File location confirmed by student |
+| [`screenshots/binary_game_high_score.jpg`](screenshots/binary_game_high_score.jpg) | Cisco Binary Game result | File location confirmed by student |
+| [`screenshots/public_subnet_a.jpg`](screenshots/public_subnet_a.jpg) | Public subnet A / Apache page | File location confirmed by student |
+| [`screenshots/public_subnet_b.jpg`](screenshots/public_subnet_b.jpg) | Public subnet B / Apache page | File location confirmed by student |
+| [`screenshots/public_subnet_c.jpg`](screenshots/public_subnet_c.jpg) | Public subnet C / Apache page | File location confirmed by student |
+
+### 8.3 EC2 web-page evidence gallery
+
+**Public subnet A — `us-east-1a`:**
+
+![Apache web page in public subnet A](screenshots/public_subnet_a.jpg)
+
+**Public subnet B — `us-east-1b`:**
+
+![Apache web page in public subnet B](screenshots/public_subnet_b.jpg)
+
+**Public subnet C — `us-east-1c`:**
+
+![Apache web page in public subnet C](screenshots/public_subnet_c.jpg)
+
+### 8.4 Reading and game evidence
+
+**Section 27 quiz:**
+
+![Maarek Section 27 quiz evidence](screenshots/Maarek_Section27_quiz.jpg)
+
+**Cisco Binary Game:**
+
+![Cisco Binary Game high-score evidence](screenshots/binary_game_high_score.jpg)
+
+### 8.5 Evidence scope and checks
+
+| Check | Evidence or limitation |
+|---|---|
+| Public subnet/EC2 pages in three AZs | Three public-subnet JPGs above |
+| Three distinct private IPv4 addresses | `10.190.1.165`, `10.190.2.205`, `10.190.3.107` recorded during lab |
+| Shared VPC identifier | `vpc-03d1ad4a65b5e4477` recorded from lab / displayed on pages |
+| Three EC2 IDs and subnet IDs | Recorded lab inventory in Section 4 |
+| Six VPC verification checks | Previously completed, student-reported; not individually shown by these five required screenshots |
+| Subnetting calculations and original corrections | Complete in the Section 7 text file |
+| AWS public subnet route tables / exact deployed CIDRs | Not independently proven by the linked screenshot set; design intent is not treated as deployed evidence |
+| AWS cleanup | Confirm separately in AWS when no resources are needed |
+
+## 9. Repository layout
 
 ```text
-                          Internet (HTTP)
-                                 |
-                      Internet gateway (design)
-                                 |
-              +-------------------------------------+
-              | alex-petit-vpc                      |
-              | vpc-03d1ad4a65b5e4477             |
-              | Proposed CIDR: 10.190.0.0/16        |
-              |                                     |
-              | us-east-1a  us-east-1b  us-east-1c  |
-              |   Public A    Public B    Public C  |
-              |   EC2-A       EC2-B       EC2-C     |
-              | 10.190.1.165 10.190.2.205 10.190.3.107|
-              +-------------------------------------+
+seir-foundations-homework/
+└── module1/
+    └── lesson4_vpc/
+        ├── README.md
+        ├── network_architecture_AlexPetit.txt
+        ├── subnetting_practice_AlexPetit.txt
+        ├── lesson4_notes.md
+        └── screenshots/
+            ├── Maarek_Section27_quiz.jpg
+            ├── binary_game_high_score.jpg
+            ├── public_subnet_a.jpg
+            ├── public_subnet_b.jpg
+            ├── public_subnet_c.jpg
+            ├── BAM_7.1.jpg (optional)
+            ├── BAM_7.2a.jpg (optional)
+            ├── BAM_7.2b.jpg (optional)
+            ├── BAM_7.3a.jpg (optional)
+            ├── BAM_7.3b.jpg (optional)
+            ├── BAM_7.4.jpg (optional)
+            ├── BAM_7.5.jpg (optional)
+            ├── BAM_7.6.jpg (optional)
+            └── BAM_7.7.jpg (optional)
 ```
 
-Internet gateway and route-table details are **design intent** in this diagram; their IDs and route associations were not included in the reviewed screenshots. For the full rationale, CIDR math, routing model, and security considerations, see [network_architecture_AlexPetit.txt](network_architecture_AlexPetit.txt).
-
-## EC2 instance inventory
-
-| EC2 name | Availability Zone | Instance ID | Subnet ID | Private IP | Public IP at capture |
-|---|---|---|---|---|---|
-| `alex-petit-ec2-a` | `us-east-1a` | `i-0ffca3caae45a5acd` | `subnet-07c0aa1beab070bf0` | `10.190.1.165` | `3.94.132.9` |
-| `alex-petit-ec2-b` | `us-east-1b` | `i-08c15d085df383c02` | `subnet-08b6c61b0c885207e` | `10.190.2.205` | `54.161.22.1` |
-| `alex-petit-ec2-c` | `us-east-1c` | `i-0693948b18ae2e3fe` | `subnet-0442b455b5125a3d3` | `10.190.3.107` | `3.239.231.41` |
-
-All three instances used `t3.micro`. At the time of the recorded EC2 console screenshot, they appeared **Running** and passed **3/3 status checks**. Their custom HTTP pages were accessible at the time screenshots were taken. The public addresses may subsequently have changed, and the instances may no longer be running.
-
-## EC2 web evidence
-
-| Screenshot | Captured evidence |
-|---|---|
-| [Instances list](screenshots/ec2-instances-list.jpg) | Three EC2 rows, identifiers, placement, and captured status checks |
-| [Instance A](screenshots/instance-a.jpg) | Apache page; private IP `10.190.1.165`, AZ `us-east-1a`, VPC ID |
-| [Instance B](screenshots/instance-b.jpg) | Apache page; private IP `10.190.2.205`, AZ `us-east-1b`, VPC ID |
-| [Instance C](screenshots/instance-c.jpg) | Customized Apache page with dinner photograph; private IP `10.190.3.107`, AZ `us-east-1c`, VPC ID |
-
-![EC2 A web page](screenshots/instance-a.jpg)
-
-For all four screenshots, descriptions, and evidence limitations, see [evidence_tables.md](evidence_tables.md).
-
-## Cisco Binary Game
-
-A screenshot records **Game Over**, **score 8,250**, and **Level 4**. The score is documented by the image; no separate claim about a required minimum score is made.
-
-![Cisco Binary Game — score 8250, level 4](screenshots/cisco-binary-game.jpg)
-
-## Subnetting practice
-
-The [subnetting practice file](subnetting_practice_AlexPetit.txt) contains 20 completed exercises on binary conversion, private IPv4 ranges, CIDR masks, AWS subnet reservations, subnet alignment, overlapping networks, and VPC route selection. Each question includes work. Where revisions were needed, original attempts and `Fixed:` explanations are retained. The calculations were worked through manually without a subnet calculator.
-
-## Evidence index
-
-| File | Purpose |
-|---|---|
-| [`network_architecture_AlexPetit.txt`](network_architecture_AlexPetit.txt) | Personalized design, EC2 network data, CIDR calculations, architecture and routing notes |
-| [`subnetting_practice_AlexPetit.txt`](subnetting_practice_AlexPetit.txt) | All 20 subnetting questions with calculations and corrections |
-| [`evidence_tables.md`](evidence_tables.md) | Detailed inventories, source-to-claim mapping, screenshot references, and verification notes |
-| [`screenshots/ec2-instances-list.jpg`](screenshots/ec2-instances-list.jpg) | EC2 console view |
-| [`screenshots/instance-a.jpg`](screenshots/instance-a.jpg) | HTTP evidence for AZ A |
-| [`screenshots/instance-b.jpg`](screenshots/instance-b.jpg) | HTTP evidence for AZ B |
-| [`screenshots/instance-c.jpg`](screenshots/instance-c.jpg) | HTTP evidence for AZ C |
-| [`screenshots/cisco-binary-game.jpg`](screenshots/cisco-binary-game.jpg) | Cisco Binary Game score and level |
-
-## Verification scope and remaining actions
-
-**Verified by screenshots:** distinct EC2 private IPs and Availability Zones, common VPC ID displayed on the three web pages, the EC2 console instance listing and captured status checks, and the Cisco game score/level.
-
-**Reported by the student, not independently shown in the packaged screenshots:** completion of reading/quiz and all six VPC networking checks.
-
-**Architecture plan, not verified deployed CIDRs:** `10.190.0.0/16`, the three public `/24` CIDRs, and six proposed private `/24` networks. Confirm from the VPC and Subnets consoles if the homework requires the exact deployed ranges.
-
-**Still to complete:** verify the updated files and screenshot links in GitHub; then terminate the homework EC2 instances and clean up the lab VPC and dependent resources when no longer needed for another exercise. Do not delete live resources merely because they appear in this README.
-
----
-
-**Submission note:** This README and the accompanying evidence tables are formatted for GitHub Markdown. The original Week 7 homework page was not available for an exact line-by-line rubric comparison, so this submission does not claim verification of unobserved AWS configuration or class-specific requirements.
+All five **main-homework** screenshot references above use the exact case-sensitive `.jpg` filenames. Section 8 evidence tables are embedded here rather than in a separate document.
